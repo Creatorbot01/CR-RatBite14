@@ -14,6 +14,7 @@ using Robust.Shared.EntitySerialization;
 namespace Content.IntegrationTests.Tests.Power;
 
 [Explicit] // Goobstation we are not readyto unexplicit this.
+[Category("MapTests")]
 public sealed class StationPowerTests
 {
     /// <summary>
@@ -22,18 +23,14 @@ public sealed class StationPowerTests
     private const float MinimumPowerDurationSeconds = 10 * 60;
 
     private static readonly string[] GameMaps =
-    [ // Goobstation only maps in rotation
+    [ // Goobstation only maps in rotation TODO: Add Ratbite maps
         "Atlas",
         "Amber",
         "Bagel",
-        "Box",
         "Elkridge",
-        "Fland",
         "Marathon",
-        "Oasis",
+        "OasisHighPop",
         "Packed",
-        "Plasma",
-        "Relic",
         "Snowball",
         "Exo",
     ];

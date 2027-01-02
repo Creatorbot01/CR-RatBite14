@@ -18,6 +18,7 @@ namespace Content.IntegrationTests.Tests
     ///     Tests that a grid's yaml does not change when saved consecutively.
     /// </summary>
     [TestFixture]
+    [Category("MapTests")]
     public sealed class SaveLoadSaveTest
     {
         [Test]
@@ -28,7 +29,7 @@ namespace Content.IntegrationTests.Tests
             var entManager = server.ResolveDependency<IEntityManager>();
             var mapLoader = entManager.System<MapLoaderSystem>();
             var mapSystem = entManager.System<SharedMapSystem>();
-            var mapManager = server.ResolveDependency<IMapManager>();
+            var mapManager = server.System<SharedMapSystem>();
             var cfg = server.ResolveDependency<IConfigurationManager>();
             Assert.That(cfg.GetCVar(CCVars.GridFill), Is.False);
 
@@ -90,7 +91,7 @@ namespace Content.IntegrationTests.Tests
             await pair.CleanReturnAsync();
         }
 
-        private const string TestMap = "Maps/_Goobstation/bagel.yml"; // Goob edit - what point is there in testing a map without any goob features??
+        private const string TestMap = "Maps/_BRatbite/Ratbite_Supported/bagel.yml"; // Goob edit - what point is there in testing a map without any goob features?? Ratbite: uses Ratbite version
 
         /// <summary>
         ///     Loads the default map, runs it for 5 ticks, then assert that it did not change.

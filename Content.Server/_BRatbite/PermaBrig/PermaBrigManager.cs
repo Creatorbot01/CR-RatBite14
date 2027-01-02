@@ -20,12 +20,13 @@ namespace Content.Server._BRatbite.PermaBrig
     /// Handles getting and setting values in database for perma sentences
     /// Modified version of GoobStations ServerCurrencyManager
     /// </summary>
-    public sealed class PermaBrigManager
+    public sealed partial class PermaBrigManager
     {
-        [Dependency] private readonly IServerDbManager _db = default!;
-        [Dependency] private readonly ITaskManager _task = default!;
-        [Dependency] private readonly IEntityManager _entManager = default!;
-        [Dependency] private readonly IAdminLogManager _adminLogger = default!;
+        [Dependency] private IServerDbManager _db = default!;
+        [Dependency] private ITaskManager _task = default!;
+        [Dependency] private IEntityManager _entManager = default!;
+        [Dependency] private IAdminLogManager _adminLogger = default!;
+        [Dependency] private ILogManager _logManager = default!;
 
         public sealed class PrisonerData
         {
@@ -44,7 +45,8 @@ namespace Content.Server._BRatbite.PermaBrig
             _task.BlockWaitOnTask(Task.WhenAll(_pendingSaveTasks));
         }
 
-        private readonly ISawmill _sawmill = Logger.GetSawmill("server_permabrig");
+        private ISawmill? _sawmillInstance;
+        private ISawmill _sawmill => _sawmillInstance ??= _logManager.GetSawmill("server_permabrig");
 
         public void Initialize()
         {
@@ -414,7 +416,7 @@ namespace Content.Server._BRatbite.PermaBrig
         /// <returns>The players PPpoint total.</returns>
         public int GetPPpoints(NetUserId userId)
         {
-            return Task.Run(() => GetPPpoints(userId)).GetAwaiter().GetResult();
+            return Task.Run(() => GetPPpointsAsync(userId)).GetAwaiter().GetResult();
         }
 
         #region INTERNAL/ASYNC

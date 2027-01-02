@@ -18,6 +18,8 @@ using Robust.Shared.Map;
 using Robust.Shared.Player;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
+using Robust.UnitTesting.Pool;
+using System.IO;
 
 namespace Content.Benchmarks;
 
@@ -31,7 +33,7 @@ namespace Content.Benchmarks;
 [Virtual]
 public class PvsBenchmark
 {
-    public const string Map = "Maps/box.yml";
+    public const string Map = "Maps/_Goobstation/Core.yml";
 
     [Params(1, 8, 80)]
     public int PlayerCount { get; set; }
@@ -52,7 +54,7 @@ public class PvsBenchmark
 #endif
         PoolManager.Startup();
 
-        _pair = PoolManager.GetServerClient().GetAwaiter().GetResult();
+        _pair = PoolManager.GetServerClient(testContext: new ExternalTestContext("Benchmark", StreamWriter.Null)).GetAwaiter().GetResult();
         _entMan = _pair.Server.ResolveDependency<IEntityManager>();
         _pair.Server.CfgMan.SetCVar(CVars.NetPVS, true);
         _pair.Server.CfgMan.SetCVar(CVars.ThreadParallelCount, 0);

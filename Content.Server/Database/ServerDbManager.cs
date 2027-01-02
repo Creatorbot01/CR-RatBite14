@@ -402,6 +402,12 @@ namespace Content.Server.Database
 
         #endregion
 
+        // Ratbite start - Cybercredits
+        Task<int> GetCybercredits(NetUserId userId);
+        Task<int?> SetCybercredits(NetUserId userId, int balance);
+        Task<int?> ModifyCybercredits(NetUserId userId, int delta, int min, int max);
+        // Ratbite end
+
     }
 
     /// <summary>
@@ -429,7 +435,7 @@ namespace Content.Server.Database
         public string? Payload { get; set; }
     }
 
-    public sealed class ServerDbManager : IServerDbManager
+    public sealed partial class ServerDbManager : IServerDbManager
     {
         public static readonly Counter DbReadOpsMetric = Metrics.CreateCounter(
             "db_read_ops",
@@ -443,9 +449,9 @@ namespace Content.Server.Database
             "db_executing_ops",
             "Amount of active database operations. Note that some operations may be waiting for a database connection.");
 
-        [Dependency] private readonly IConfigurationManager _cfg = default!;
-        [Dependency] private readonly IResourceManager _res = default!;
-        [Dependency] private readonly ILogManager _logMgr = default!;
+        [Dependency] private IConfigurationManager _cfg = default!;
+        [Dependency] private IResourceManager _res = default!;
+        [Dependency] private ILogManager _logMgr = default!;
 
         private ServerDbBase _db = default!;
         private LoggingProvider _msLogProvider = default!;
@@ -744,6 +750,26 @@ namespace Content.Server.Database
             DbReadOpsMetric.Inc();
             return RunDbCommand(() => _db.ModifyPPpoints(userId, permaSentence));
         }
+
+        // Ratbite start - Cybercredits
+        public Task<int> GetCybercredits(NetUserId userId)
+        {
+            DbReadOpsMetric.Inc();
+            return RunDbCommand(() => _db.GetCybercredits(userId));
+        }
+
+        public Task<int?> SetCybercredits(NetUserId userId, int balance)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.SetCybercredits(userId, balance));
+        }
+
+        public Task<int?> ModifyCybercredits(NetUserId userId, int delta, int min, int max)
+        {
+            DbWriteOpsMetric.Inc();
+            return RunDbCommand(() => _db.ModifyCybercredits(userId, delta, min, max));
+        }
+        // Ratbite end
 
         public Task<int> AddConnectionLogAsync(
             NetUserId userId,

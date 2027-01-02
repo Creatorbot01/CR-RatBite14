@@ -13,22 +13,23 @@ using Content.Shared.Tag;
 using Content.Shared.Verbs;
 using Robust.Shared.Containers;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Timing;
 
 namespace Content.Shared.Nyanotrasen.Item.PseudoItem;
 
 public abstract partial class SharedPseudoItemSystem : EntitySystem
 {
-    [Dependency] private readonly SharedStorageSystem _storage = default!;
-    [Dependency] private readonly SharedItemSystem _item = default!;
-    [Dependency] private readonly SharedDoAfterSystem _doAfter = default!;
-    [Dependency] private readonly TagSystem _tag = default!;
-    [Dependency] private readonly SharedPopupSystem _popupSystem = default!;
-    [Dependency] private readonly SharedActionsSystem _actions = default!;
+    [Dependency] private SharedStorageSystem _storage = default!;
+    [Dependency] private SharedItemSystem _item = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private TagSystem _tag = default!;
+    [Dependency] private SharedPopupSystem _popupSystem = default!;
+    [Dependency] private SharedActionsSystem _actions = default!;
+    [Dependency] private IGameTiming _timing = default!; // Ratbite
+    [Dependency] private SharedTransformSystem _transform = default!; // Ratbite
 
-    [ValidatePrototypeId<TagPrototype>]
-    private const string PreventTag = "PreventLabel";
-    [ValidatePrototypeId<EntityPrototype>]
-    private const string SleepActionId = "ActionSleep"; // The action used for sleeping inside bags. Currently uses the default sleep action (same as beds)
+    private static readonly ProtoId<TagPrototype> PreventTag = "PreventLabel";
+    private static readonly EntProtoId SleepActionId = "ActionSleep"; // The action used for sleeping inside bags. Currently uses the default sleep action (same as beds)
 
     public override void Initialize()
     {
@@ -81,6 +82,9 @@ public abstract partial class SharedPseudoItemSystem : EntitySystem
         if (!CheckItemFits((toInsert, component), (storageUid, storage)))
             return false;
 
+        if (component.Active || HasComp<ItemComponent>(toInsert)) // Ratbite: Prevents double entering/itemcomp existing already
+            return false;
+
         var itemComp = new ItemComponent
         { Size = component.Size, Shape = component.Shape, StoredOffset = component.StoredOffset };
         AddComp(toInsert, itemComp);
@@ -100,12 +104,13 @@ public abstract partial class SharedPseudoItemSystem : EntitySystem
             _actions.AddAction(toInsert, ref component.SleepAction, SleepActionId, toInsert);
 
         component.Active = true;
+        Dirty(toInsert, component); // Ratbite: Adds Networking
         return true;
     }
 
     private void OnEntRemoved(EntityUid uid, PseudoItemComponent component, EntGotRemovedFromContainerMessage args)
     {
-        if (!component.Active)
+        if (_timing.ApplyingState || !component.Active) // Ratbite: ApplyingState to fix mispredicts
             return;
 
         RemComp<ItemComponent>(uid);
@@ -120,7 +125,7 @@ public abstract partial class SharedPseudoItemSystem : EntitySystem
         if (args.User == args.Item)
             return;
 
-        Transform(uid).AttachToGridOrMap();
+        _transform.AttachToGridOrMap(uid);
         args.Cancel();
     }
 

@@ -7,6 +7,7 @@ using Content.Server.GameTicking.Rules;
 using Content.Server.GameTicking.Rules.Components;
 using Content.Server.Mind;
 using Content.Server.Roles;
+using Content.Shared._BRatbite.CCVar;
 using Content.Shared.GameTicking;
 using Content.Shared.GameTicking.Components;
 using Content.Shared.Mind;
@@ -19,6 +20,7 @@ using Robust.Shared.Prototypes;
 namespace Content.IntegrationTests.Tests.GameRules;
 
 [TestFixture]
+[Category("GameRuleTests")]
 public sealed class TraitorRuleTest
 {
     private const string TraitorGameRuleProtoId = "Traitor";
@@ -46,6 +48,8 @@ public sealed class TraitorRuleTest
         var roleSys = server.System<RoleSystem>();
         var factionSys = server.System<NpcFactionSystem>();
         var traitorRuleSys = server.System<TraitorRuleSystem>();
+
+        server.CfgMan.SetCVar(RatbiteCVars.CriminalRecordEnabled, false); // Ratbite
 
         // Look up the minimum player count and max total objective difficulty for the game rule
         var minPlayers = 1;
