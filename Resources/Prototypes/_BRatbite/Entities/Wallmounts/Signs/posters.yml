@@ -8,11 +8,38 @@
 
 - type: entity
   parent: PosterBase
-  id: PrayPoster
-  name: "Praying Clown Poster"
-  description: "A poster made with crayons displaying an image of a clown with the word PRAY written on it." 
+  id: RatbitePosterBase # Creatorbot here, description explain why this exist. also dont mind me blantanly copyin eirin prototype
+  name: Base Poster for ratbite variants posters
+  description: Why it exist? for future posters just use this variant so that we can skip sprite path each time we have a new poster
+  abstract: true #dont show up on spawn menu dummy
   components:
   - type: Sprite
     sprite: _BRatBites/Structures/Wallmounts/posters.rsi #made by eirin
     state: posterpray
 
+- type: entity
+  parent: RatbitePosterBase
+  id: PrayPoster
+  name: "Praying Clown Poster"
+  description: "A poster made with crayons displaying an image of a clown with the word PRAY written on it."
+  components:
+  - type: Sprite
+    state: posterpray #made by eirin
+
+- type: entity
+  parent: RatbitePosterBase
+  id: PosterContrabandHaveABeer
+  name: "Beer Advertisment"
+  description: "Drinking while shutteling"
+  components:
+  - type: Sprite
+    state: beerposter #made by EinfachReaper
+
+- type: entity
+  parent: RatbitePosterBase
+  id: PosterContrabandHonkDrawing
+  name: "Honk Clown"
+  description: "The Clown did his first poster, how cool"
+  components:
+  - type: Sprite
+    state: contraclowndrawing #made by EinfachReaper
